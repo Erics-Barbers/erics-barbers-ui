@@ -1,0 +1,62 @@
+name: Customer end-to-end checks
+
+on:
+  push:
+    branches: [test]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  customer-e2e:
+    name: Customer E2E
+    if: github.repository == 'Erics-Barbers/erics-barbers-ui' && github.ref == 'refs/heads/test'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment: customer-e2e-test
+    # Keep an active reset and its browser tests together.
+    concurrency:
+      group: customer-e2e-shared-test
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: node --test .github/scripts/customer-e2e.test.mjs
+      - run: npx playwright install --with-deps chromium
+      - name: Verify deployment and API readiness
+        id: deployment
+        run: node .github/scripts/customer-e2e.mjs prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+          CUSTOMER_E2E_STORAGE_STATE: ${{ runner.temp }}/customer-e2e-state.json
+      - name: Reset and seed the isolated test database
+        run: node .github/scripts/customer-e2e.mjs reset
+        env:
+          AUTOMATION_RESET_TOKEN: ${{ secrets.AUTOMATION_RESET_TOKEN }}
+      - name: Run customer browser tests
+        run: npm run test:e2e
+        env:
+          BASE_URL: ${{ steps.deployment.outputs.base_url }}
+          CUSTOMER_E2E_STORAGE_STATE: ${{ runner.temp }}/customer-e2e-state.json
+      - name: Upload customer E2E summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: customer-e2e-summary
+          path: test-results/customer-e2e.html
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Remove deployment access state
+        if: always()
+        run: rm -f -- "$CUSTOMER_E2E_STORAGE_STATE"
+        env:
+          CUSTOMER_E2E_STORAGE_STATE: ${{ runner.temp }}/customer-e2e-state.json
