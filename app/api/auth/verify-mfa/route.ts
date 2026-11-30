@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import { rejectCrossSiteRequest } from '../_utils/reject-cross-site-request';
+import { createLoginSuccessBody } from '../_utils/access-token-redirect';
 
 type VerifyMfaResponse = {
   accessToken: string;
@@ -51,5 +52,7 @@ export async function POST(req: Request) {
     maxAge: data.refreshMaxAgeSeconds ?? 60 * 60 * 24 * 7,
   });
 
-  return NextResponse.json({ message: 'Logged in' }, { status: 200 });
+  return NextResponse.json(createLoginSuccessBody(data.accessToken, req), {
+    status: 200,
+  });
 }

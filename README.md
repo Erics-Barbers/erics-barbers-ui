@@ -50,9 +50,43 @@ The local customer site is normally available at [http://localhost:3000](http://
 | `npm run build` | Regenerate the API client and build the application. |
 | `npm run lint` | Run ESLint. |
 | `npm run test` | Run the test suite. |
+| `npm run test:e2e` | Run customer Playwright tests in desktop and mobile Chromium. |
 | `npm run generate:api-client` | Generate client code from `api/api-spec.json`. |
 
 The canonical contract belongs to the API repository at `openapi/openapi.json`. The web copy must be synchronized from that artifact rather than edited independently.
+
+## Customer browser checks
+
+For local checks, start the UI and its API, install Chromium with
+`npx playwright install chromium`, then run `npm run test:e2e`. Set `BASE_URL`
+to point at a different running customer UI. Local Playwright reports retain
+failure traces, screenshots, and videos. Run
+`node --test .github/scripts/customer-e2e.test.mjs` to verify the deployment
+selection and reset logic with test doubles.
+
+The **Customer E2E** check runs on pushes to the canonical `test` branch. It
+uses the exact Vercel deployment URL from GitHub's deployment status, verifies
+the UI commit and isolated API target, waits for Railway readiness, and resets
+the synthetic fixtures before running Playwright. The job uses a single shared
+concurrency group. Use that group for any additional workflow that resets this
+test database. To rerun manually, select `test` in Actions after the workflow
+definition reaches the default branch.
+
+Before the first run, configure the `customer-e2e-test` GitHub Actions
+environment for the `test` branch with these secrets:
+
+| Secret | Value |
+| --- | --- |
+| `VERCEL_AUTOMATION_BYPASS_SECRET` | Dedicated Vercel Protection Bypass for Automation secret for browser CI. |
+| `AUTOMATION_RESET_TOKEN` | The bearer token configured on the isolated Railway test API. |
+
+Vercel must expose its system environment variables to `test` previews and set
+`NEXT_PUBLIC_API_BASE_URL` to `https://test-api.erics-barbers-luton.co.uk` for
+that branch. The CI report contains source locations, browser profiles, test
+outcomes, and durations. Raw browser logs, screenshots, videos, and network
+traces may contain protected deployment cookies or booking references, so the
+job publishes only the HTML summary. After a successful run, configure the
+production promotion rules to require the **Customer E2E** check.
 
 ## Structure
 

@@ -11,6 +11,7 @@ type JwtPayload = {
 type RefreshResult = {
   accessToken: string;
   refreshToken: string;
+  refreshMaxAgeSeconds: number;
 };
 
 type RouteSurface = 'customer' | 'staff';
@@ -33,21 +34,31 @@ const staffRoutePrefixes = [
   '/calendar',
   '/customers',
   '/dashboard',
+  '/forgot-password',
   '/login',
+  '/reset-password',
   '/settings',
 ] as const;
 
 const publicCustomerRoutePrefixes = [
   '/bookings',
   '/email-verify',
+  '/forgot-password',
   '/information',
   '/login',
   '/my-account',
   '/privacy-policy',
   '/register',
+  '/reset-password',
   '/services',
   '/terms-of-service',
   '/verify-email',
+] as const;
+
+const publicStaffAuthRoutePrefixes = [
+  '/forgot-password',
+  '/login',
+  '/reset-password',
 ] as const;
 
 function pathStartsWithPrefix(pathname: string, prefix: string): boolean {
@@ -92,6 +103,14 @@ function getRouteSurface(request: NextRequest): RouteSurface {
 
 function isProtectedRoute(pathname: string, surface: RouteSurface): boolean {
   if (surface === 'staff') {
+    if (
+      publicStaffAuthRoutePrefixes.some((prefix) =>
+        pathStartsWithPrefix(pathname, prefix),
+      )
+    ) {
+      return false;
+    }
+
     return (
       pathname === '/' ||
       staffRoutePrefixes.some((prefix) =>
@@ -273,15 +292,21 @@ async function refreshAccessToken(
   const data = (await apiRes.json().catch(() => null)) as {
     accessToken?: string;
     refreshToken?: string;
+    refreshMaxAgeSeconds?: number;
   } | null;
 
-  if (!data?.accessToken || !data.refreshToken) {
+  if (
+    !data?.accessToken ||
+    !data.refreshToken ||
+    typeof data.refreshMaxAgeSeconds !== 'number'
+  ) {
     return null;
   }
 
   return {
     accessToken: data.accessToken,
     refreshToken: data.refreshToken,
+    refreshMaxAgeSeconds: data.refreshMaxAgeSeconds,
   };
 }
 
@@ -299,7 +324,7 @@ function setAuthCookies(res: NextResponse, tokens: RefreshResult) {
     secure: process.env.NODE_ENV === 'production',
     sameSite: 'lax',
     path: '/',
-    maxAge: 60 * 60 * 24 * 7,
+    maxAge: tokens.refreshMaxAgeSeconds,
   });
 }
 
@@ -459,9 +484,11 @@ export const config = {
     '/my-account/:path*',
     '/bookings/:path*',
     '/email-verify/:path*',
+    '/forgot-password/:path*',
     '/information/:path*',
     '/privacy-policy/:path*',
     '/register/:path*',
+    '/reset-password/:path*',
     '/services/:path*',
     '/terms-of-service/:path*',
     '/verify-email/:path*',

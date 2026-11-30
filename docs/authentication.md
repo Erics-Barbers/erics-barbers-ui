@@ -28,7 +28,7 @@ NestJS owns backend auth behavior:
 The BFF stores two cookies:
 
 - `accessToken`: HttpOnly, SameSite=Lax, 15 minute lifetime.
-- `refreshToken`: HttpOnly, SameSite=Lax, 7 day lifetime.
+- `refreshToken`: HttpOnly, SameSite=Lax, 12 hour lifetime by default, or 7 days when the user selects "keep me signed in".
 
 Client components should not read these cookies. They are intentionally HttpOnly.
 
@@ -39,7 +39,9 @@ The browser posts to:
 - `POST /api/auth/login`
 - `POST /api/auth/verify-email`
 
-The Next.js route handler forwards the request to NestJS, receives `accessToken` and `refreshToken`, sets HttpOnly cookies, and returns a small success response to the browser.
+The Next.js route handler forwards the request to NestJS, receives `accessToken`, `refreshToken`, and `refreshMaxAgeSeconds`, sets HttpOnly cookies, and returns a small success response to the browser.
+
+The login form sends `rememberMe`. When it is false, the backend issues a shorter refresh session. When it is true, the backend issues the longer "keep me signed in" refresh session. The BFF does not choose this duration itself; it uses `refreshMaxAgeSeconds` from the API response.
 
 If login returns `code: MFA_REQUIRED`, the route handler does not set auth cookies. The login page asks for the email code and then posts to `POST /api/auth/verify-mfa`. Only successful MFA verification sets the `accessToken` and `refreshToken` cookies.
 
@@ -51,6 +53,22 @@ NEXT_PUBLIC_AUTH_EXTERNAL_PROVIDERS_ENABLED=true
 
 No external provider login flow is implemented yet.
 
+## Password Reset
+
+Customer and staff login views expose a password reset flow through the BFF:
+
+- `POST /api/auth/reset-password-email`
+- `POST /api/auth/reset-password`
+
+The forgot-password form sends the user email and a reset surface:
+
+- customer forms send `CUSTOMER`
+- staff forms send `STAFF`
+
+The API uses that surface to choose a configured reset-link base URL. Staff reset emails therefore point to the staff site when `STAFF_CLIENT_BASE_URL` is configured on the API.
+
+The reset email request always shows a generic success message so the UI does not reveal whether an email is registered.
+
 ## Refresh
 
 When the access token is missing or expired, server-side UI auth code can use the refresh cookie to call NestJS `POST /auth/refresh`.
@@ -58,7 +76,7 @@ When the access token is missing or expired, server-side UI auth code can use th
 Refresh returns a rotated token pair. The BFF must set both cookies:
 
 - new `accessToken`
-- new `refreshToken`
+- new `refreshToken` using the returned `refreshMaxAgeSeconds`
 
 The current refresh behavior exists in:
 

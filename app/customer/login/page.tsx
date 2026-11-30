@@ -1,13 +1,13 @@
 'use client';
 
-import AuthPageShell from '@/app/components/auth/auth-page-shell';
-import AuthSubmitButton from '@/app/components/auth/auth-submit-button';
-import AuthTextField from '@/app/components/auth/auth-text-field';
-import Notification from '@/app/components/notification';
 import Link from 'next/link';
-import LoginForm from './form';
-import React from 'react';
+import AuthTextField from '@/app/components/auth/auth-text-field';
+import AuthSubmitButton from '@/app/components/auth/auth-submit-button';
+import LoginForm from '@/app/components/auth/login-form';
+import AuthPageShell from '@/app/components/auth/auth-page-shell';
+import Notification from '@/app/components/notification';
 import { useRouter } from 'next/navigation';
+import React from 'react';
 
 type LoginErrorResponse = {
   code?: string;
@@ -200,6 +200,7 @@ export default function Login() {
         ) : (
           <LoginForm
             errorMessage={errorMessage}
+            forgotPasswordHref="/forgot-password"
             submitting={submitting}
             onLogin={loginUser}
           />
