@@ -614,7 +614,10 @@ describe('auth route handlers', () => {
     );
 
     expect(res.status).toBe(200);
-    await expect(res.json()).resolves.toEqual({ message: 'Logged in' });
+    await expect(res.json()).resolves.toEqual({
+      message: 'Logged in',
+      redirectTo: '/my-account',
+    });
     expect(mockedFetch).toHaveBeenCalledWith(
       'https://api.example.test/auth/login',
       expect.objectContaining({

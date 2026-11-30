@@ -126,6 +126,7 @@ describe('auth proxy', () => {
       jsonResponse({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+        refreshMaxAgeSeconds: 43_200,
       }),
     );
 
@@ -156,6 +157,7 @@ describe('auth proxy', () => {
       jsonResponse({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+        refreshMaxAgeSeconds: 43_200,
       }),
     );
 
