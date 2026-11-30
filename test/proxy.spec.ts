@@ -89,6 +89,7 @@ describe('auth proxy', () => {
       jsonResponse({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+        refreshMaxAgeSeconds: 43_200,
       }),
     );
 
@@ -117,6 +118,7 @@ describe('auth proxy', () => {
     expect(res.headers.get('set-cookie')).toContain(
       'refreshToken=new-refresh-token',
     );
+    expect(res.headers.get('set-cookie')).toContain('Max-Age=43200');
   });
 
   it('uses the refresh cookie on public customer bookings routes without an access token', async () => {
@@ -124,6 +126,7 @@ describe('auth proxy', () => {
       jsonResponse({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+        refreshMaxAgeSeconds: 43_200,
       }),
     );
 
@@ -154,6 +157,7 @@ describe('auth proxy', () => {
       jsonResponse({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+        refreshMaxAgeSeconds: 43_200,
       }),
     );
 
@@ -193,6 +197,17 @@ describe('auth proxy', () => {
     expect(mockedFetch).not.toHaveBeenCalled();
   });
 
+  it('rewrites customer password reset routes to the internal customer folder', async () => {
+    const res = await proxy(
+      createProxyRequest('/reset-password?token=password-reset-token'),
+    );
+
+    expect(res.headers.get('x-middleware-rewrite')).toBe(
+      'https://ui.example.test/customer/reset-password?token=password-reset-token',
+    );
+    expect(mockedFetch).not.toHaveBeenCalled();
+  });
+
   it('rewrites the public home page to the internal customer home page', async () => {
     const res = await proxy(createProxyRequest('/'));
 
@@ -226,6 +241,7 @@ describe('auth proxy', () => {
       jsonResponse({
         accessToken: 'new-access-token',
         refreshToken: 'new-refresh-token',
+        refreshMaxAgeSeconds: 604_800,
       }),
     );
 
@@ -245,6 +261,7 @@ describe('auth proxy', () => {
     expect(res.headers.get('set-cookie')).toContain(
       'refreshToken=new-refresh-token',
     );
+    expect(res.headers.get('set-cookie')).toContain('Max-Age=604800');
   });
 
   it('redirects unauthenticated staff routes to staff login', async () => {
@@ -294,6 +311,20 @@ describe('auth proxy', () => {
     );
     expect(mockedFetch).not.toHaveBeenCalled();
   });
+
+  it.each(['/forgot-password', '/reset-password?token=password-reset-token'])(
+    'rewrites public staff password recovery route %s to the internal staff folder',
+    async (path) => {
+      const res = await proxy(
+        createProxyRequest(path, {}, 'staff.example.test'),
+      );
+
+      expect(res.headers.get('x-middleware-rewrite')).toBe(
+        `https://staff.example.test/staff${path}`,
+      );
+      expect(mockedFetch).not.toHaveBeenCalled();
+    },
+  );
 
   it('redirects authenticated staff login visits to the staff dashboard', async () => {
     const validToken = createJwt({
