@@ -312,20 +312,19 @@ describe('auth proxy', () => {
     expect(mockedFetch).not.toHaveBeenCalled();
   });
 
-  it('rewrites staff password reset routes to the internal staff folder', async () => {
-    const res = await proxy(
-      createProxyRequest(
-        '/reset-password?token=password-reset-token',
-        {},
-        'staff.example.test',
-      ),
-    );
+  it.each(['/forgot-password', '/reset-password?token=password-reset-token'])(
+    'rewrites public staff password recovery route %s to the internal staff folder',
+    async (path) => {
+      const res = await proxy(
+        createProxyRequest(path, {}, 'staff.example.test'),
+      );
 
-    expect(res.headers.get('x-middleware-rewrite')).toBe(
-      'https://staff.example.test/staff/reset-password?token=password-reset-token',
-    );
-    expect(mockedFetch).not.toHaveBeenCalled();
-  });
+      expect(res.headers.get('x-middleware-rewrite')).toBe(
+        `https://staff.example.test/staff${path}`,
+      );
+      expect(mockedFetch).not.toHaveBeenCalled();
+    },
+  );
 
   it('redirects authenticated staff login visits to the staff dashboard', async () => {
     const validToken = createJwt({

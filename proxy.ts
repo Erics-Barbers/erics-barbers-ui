@@ -103,6 +103,14 @@ function getRouteSurface(request: NextRequest): RouteSurface {
 
 function isProtectedRoute(pathname: string, surface: RouteSurface): boolean {
   if (surface === 'staff') {
+    if (
+      publicStaffAuthRoutePrefixes.some((prefix) =>
+        pathStartsWithPrefix(pathname, prefix),
+      )
+    ) {
+      return false;
+    }
+
     return (
       pathname === '/' ||
       staffRoutePrefixes.some((prefix) =>
