@@ -71,8 +71,14 @@ uses the exact Vercel deployment URL from GitHub's deployment status, verifies
 the UI commit and isolated API target, waits for Railway readiness, and resets
 the synthetic fixtures before running Playwright. The job uses a single shared
 concurrency group. Use that group for any additional workflow that resets this
-test database. To rerun manually, select `test` in Actions after the workflow
-definition reaches the default branch.
+test database.
+
+Once the workflow file reaches `main`, open **Customer E2E on demand** in
+GitHub Actions, choose **Run workflow**, and select `test`. From the CLI, run
+`gh workflow run customer-e2e-on-demand.yml --ref test`. This starts the same
+suite against the current test deployment and uses the same concurrency group
+as the automatic run. Pushes to `test` supply the **Customer E2E** check required
+for promotion to `main`.
 
 Before the first run, configure the `customer-e2e-test` GitHub Actions
 environment for the `test` branch with these secrets:
@@ -87,8 +93,7 @@ Vercel must expose its system environment variables to `test` previews and set
 that branch. The CI report contains source locations, browser profiles, test
 outcomes, and durations. Raw browser logs, screenshots, videos, and network
 traces may contain protected deployment cookies or booking references, so the
-job publishes only the HTML summary. After a successful run, configure the
-production promotion rules to require the **Customer E2E** check.
+job publishes only the HTML summary.
 
 ## Structure
 

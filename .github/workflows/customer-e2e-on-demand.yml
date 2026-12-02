@@ -1,0 +1,16 @@
+name: Customer E2E on demand
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  deployments: read
+
+jobs:
+  customer-e2e-on-demand:
+    name: Run customer E2E on demand
+    uses: ./.github/workflows/customer-e2e.yml
+    secrets:
+      VERCEL_AUTOMATION_BYPASS_SECRET: ${{ secrets.VERCEL_AUTOMATION_BYPASS_SECRET }}
+      AUTOMATION_RESET_TOKEN: ${{ secrets.AUTOMATION_RESET_TOKEN }}
