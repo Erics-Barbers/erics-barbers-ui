@@ -38,8 +38,14 @@ export default function MyAccount() {
   const [loggingOut, setLoggingOut] = React.useState(false);
   const [deletingAccount, setDeletingAccount] = React.useState(false);
   const [deleteDialogOpen, setDeleteDialogOpen] = React.useState(false);
+  const [redirectingToLogin, setRedirectingToLogin] = React.useState(false);
   const [notice, setNotice] = React.useState<Notice | null>(null);
   const router = useRouter();
+
+  const redirectToLogin = React.useCallback(() => {
+    setRedirectingToLogin(true);
+    window.location.replace('/login');
+  }, []);
 
   React.useEffect(() => {
     let active = true;
@@ -54,7 +60,7 @@ export default function MyAccount() {
         });
 
         if (res.status === 401) {
-          router.replace('/login');
+          if (active) redirectToLogin();
           return;
         }
 
@@ -87,7 +93,7 @@ export default function MyAccount() {
     return () => {
       active = false;
     };
-  }, [router]);
+  }, [redirectToLogin]);
 
   const saveProfile = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -103,7 +109,7 @@ export default function MyAccount() {
       });
 
       if (res.status === 401) {
-        router.replace('/login');
+        redirectToLogin();
         return;
       }
 
@@ -137,8 +143,8 @@ export default function MyAccount() {
     } catch (error) {
       console.error('Logout failed:', error);
     } finally {
-      setLoggingOut(false);
-      router.replace('/');
+      // Discard the router cache from the signed-in session.
+      window.location.replace('/');
     }
   };
 
@@ -169,27 +175,31 @@ export default function MyAccount() {
 
   const hasChanges = profile ? name.trim() !== (profile.name ?? '') : false;
 
+  if (redirectingToLogin) return null;
+
   return (
     <main className="flex flex-1 bg-neutral-950 text-white">
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-8 px-5 py-10 md:px-8 lg:px-10">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h1 className="text-3xl font-semibold">My Account</h1>
-            {profile && (
-              <p className="mt-2 text-sm text-neutral-300">{profile.email}</p>
-            )}
+        {!loading && (
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h1 className="text-3xl font-semibold">My Account</h1>
+              {profile && (
+                <p className="mt-2 text-sm text-neutral-300">{profile.email}</p>
+              )}
+            </div>
+            <Button
+              variant="outlined"
+              color="inherit"
+              startIcon={<Logout />}
+              loading={loggingOut}
+              onClick={logoutUser}
+              sx={{ alignSelf: { xs: 'flex-start', sm: 'center' } }}
+            >
+              Logout
+            </Button>
           </div>
-          <Button
-            variant="outlined"
-            color="inherit"
-            startIcon={<Logout />}
-            loading={loggingOut}
-            onClick={logoutUser}
-            sx={{ alignSelf: { xs: 'flex-start', sm: 'center' } }}
-          >
-            Logout
-          </Button>
-        </div>
+        )}
 
         {loading ? (
           <div className="flex min-h-64 items-center justify-center">
@@ -334,8 +344,8 @@ export default function MyAccount() {
         <DialogContent>
           <DialogContentText>
             Your login will be disabled and your personal details will be
-            anonymized. Existing booking records will remain for operational
-            and reporting purposes.
+            anonymized. Existing booking records will remain for operational and
+            reporting purposes.
           </DialogContentText>
         </DialogContent>
         <DialogActions>
