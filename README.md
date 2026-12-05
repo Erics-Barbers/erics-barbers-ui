@@ -60,8 +60,9 @@ The canonical contract belongs to the API repository at `openapi/openapi.json`. 
 For local checks, start the UI and its API, install Chromium with
 `npx playwright install chromium`, then run `npm run test:e2e`. Set `BASE_URL`
 to point at a different running customer UI. The guest booking test creates a
-booking and requires the `customer-e2e-v1` synthetic fixtures in an isolated API
-database. CI prepares these fixtures before running the suite. Local Playwright
+booking. It and the customer account checks require the `customer-e2e-v1`
+synthetic fixtures in an isolated API database. CI prepares these fixtures before
+running the suite. Local Playwright
 reports retain failure traces, screenshots, and videos. Run
 `node --test .github/scripts/customer-e2e.test.mjs` to verify the deployment
 selection and reset logic with test doubles.
