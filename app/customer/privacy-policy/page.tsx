@@ -7,7 +7,7 @@ export default function PrivacyPolicy() {
         </h1>
         <p>
           <strong>Effective Date:</strong>{' '}
-          <span className="italic">27/01/2026</span>
+          <span className="italic">05/12/2026</span>
         </p>
         <p>
           Eric&apos;s Barber Shop (&quot;we,&quot; &quot;our,&quot; or
@@ -133,6 +133,15 @@ export default function PrivacyPolicy() {
           retention period is required by law. We employ strict security
           measures to protect your personal information against unauthorized
           access, alteration, disclosure, or destruction.
+        </p>
+        <p>
+          If a personal data breach occurs, we assess the risk to affected
+          people, including when the breach involves login details alone. We
+          notify the UK Information Commissioner&apos;s Office (ICO) without
+          undue delay and, where feasible, within 72 hours of becoming aware of
+          the breach, unless it is unlikely to pose a risk to people&apos;s
+          rights and freedoms. If the breach is likely to pose a high risk, we
+          tell affected people directly without undue delay.
         </p>
 
         <h2 className="mb-2 text-2xl font-semibold text-zinc-50">

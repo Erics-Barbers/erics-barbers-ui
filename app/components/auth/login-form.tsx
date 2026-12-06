@@ -1,3 +1,4 @@
+import AuthPasswordField from '@/app/components/auth/auth-password-field';
 import AuthSubmitButton from '@/app/components/auth/auth-submit-button';
 import AuthTextField from '@/app/components/auth/auth-text-field';
 import { Checkbox, FormControlLabel } from '@mui/material';
@@ -40,12 +41,11 @@ export default function LoginForm(props: LoginFormProps) {
         type="email"
         value={email}
       />
-      <AuthTextField
+      <AuthPasswordField
         autoComplete="current-password"
         disabled={props.submitting}
         label="Password"
         onChange={(e) => setPassword(e.target.value)}
-        type="password"
         value={password}
       />
       <FormControlLabel
