@@ -20,6 +20,7 @@ type Barber = {
   id: string;
   displayName: string;
   phone?: string;
+  publicEmail?: string | null;
 };
 
 type Service = {
@@ -598,6 +599,11 @@ export function BookingFlow() {
                     {barber.phone ? (
                       <span className="mt-1 block text-sm opacity-70">
                         {barber.phone}
+                      </span>
+                    ) : null}
+                    {barber.publicEmail ? (
+                      <span className="mt-1 block break-all text-sm opacity-70">
+                        {barber.publicEmail}
                       </span>
                     ) : null}
                   </button>

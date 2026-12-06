@@ -17,7 +17,12 @@ test('customer can create a guest booking and see the confirmation', async ({
     page.getByRole('heading', { name: 'Create a booking' }),
   ).toBeVisible();
 
-  await page.getByRole('button', { name: barberName }).click();
+  const barberOption = page.getByRole('button', { name: barberName });
+  await expect(barberOption.getByText('+447900100001')).toBeVisible();
+  await expect(
+    barberOption.getByText('eric.bookings@example.test'),
+  ).toBeVisible();
+  await barberOption.click();
   const firstAvailableTime = page
     .getByRole('button', { name: /^\d{2}:\d{2}$/ })
     .first();
