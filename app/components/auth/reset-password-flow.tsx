@@ -1,8 +1,8 @@
 'use client';
 
 import AuthPageShell from '@/app/components/auth/auth-page-shell';
+import AuthPasswordField from '@/app/components/auth/auth-password-field';
 import AuthSubmitButton from '@/app/components/auth/auth-submit-button';
-import AuthTextField from '@/app/components/auth/auth-text-field';
 import Notification from '@/app/components/notification';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -97,22 +97,20 @@ export default function ResetPasswordFlow({
                 again.
               </p>
             ) : null}
-            <AuthTextField
+            <AuthPasswordField
               autoComplete="new-password"
               disabled={submitting || !token}
               label="New password"
               onChange={(e) => setNewPassword(e.target.value)}
-              type="password"
               value={newPassword}
             />
-            <AuthTextField
+            <AuthPasswordField
               autoComplete="new-password"
               disabled={submitting || !token}
               error={passwordMismatch}
               helperText={passwordMismatch ? 'Passwords do not match' : ' '}
               label="Confirm password"
               onChange={(e) => setConfirmPassword(e.target.value)}
-              type="password"
               value={confirmPassword}
             />
             <AuthSubmitButton disabled={!token} loading={submitting}>
